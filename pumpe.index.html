@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¡Feliz cumpleaños!</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, #fff1f5 0%, #ffe4ef 45%, #fbcfe8 100%);
+      color: #4a1936;
+      display: flex;
+      justify-content: center;
+      padding: 28px 16px 56px;
+      overflow-x: hidden;
+    }
+
+    canvas#celebration {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 6px;
+      animation: fadeDown 0.8s ease forwards;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #be185d;
+      background: rgba(244, 114, 182, 0.16);
+      border: 1px solid rgba(219, 39, 119, 0.28);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.05rem;
+      font-weight: normal;
+      color: #831843;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #9d174d;
+      line-height: 1.45;
+      opacity: 0.85;
+    }
+
+    .progress {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #be185d;
+      font-weight: 500;
+      margin-top: -4px;
+    }
+
+    .door-card {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(244, 114, 182, 0.32);
+      box-shadow: 0 10px 26px rgba(190, 24, 93, 0.09);
+      transition: transform 0.25s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .door-card:not(.open) {
+      cursor: pointer;
+    }
+
+    .door-card:not(.open):active {
+      transform: scale(0.98);
+    }
+
+    .door-card.open {
+      border-color: rgba(219, 39, 119, 0.5);
+      box-shadow: 0 12px 30px rgba(219, 39, 119, 0.14);
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .door-front {
+      padding: 24px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .door-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .door-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fce7f3, #fbcfe8);
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.45rem;
+      flex-shrink: 0;
+    }
+
+    .door-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #831843;
+      margin-bottom: 3px;
+    }
+
+    .door-hint {
+      font-size: 0.85rem;
+      color: #be185d;
+      opacity: 0.75;
+    }
+
+    .door-arrow {
+      font-size: 1.2rem;
+      color: #db2777;
+      font-weight: bold;
+    }
+
+    .door-content {
+      display: none;
+      padding: 22px 22px 24px;
+      animation: reveal 0.55s ease forwards;
+    }
+
+    .door-card.open .door-front {
+      display: none;
+    }
+
+    .door-card.open .door-content {
+      display: block;
+    }
+
+    .content-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #db2777;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .message-text {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: #4a1936;
+    }
+
+    /* Tarjeta final con foto */
+    .final-reveal {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 8px;
+      padding: 20px 18px 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(236, 72, 153, 0.42);
+      box-shadow: 0 16px 36px rgba(190, 24, 93, 0.16);
+      animation: popIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .final-reveal.visible {
+      display: flex;
+    }
+
+    .photo-frame {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid #fce7f3;
+      box-shadow: 0 8px 22px rgba(157, 23, 77, 0.15);
+      margin-bottom: 16px;
+      background: #fdf2f8;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: cover;
+    }
+
+    .final-caption {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.15rem;
+      color: #831843;
+      margin-bottom: 14px;
+    }
+
+    .replay-btn {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      color: #ffffff;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .replay-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes reveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="celebration"></canvas>
+
+  <main class="container">
+    <header>
+      <div class="badge">Un detalle para hoy</div>
+      <h1>¡Feliz cumpleaños!</h1>
+      <p class="subtitle">Hay tres puertas esperando por ti.<br>Toca cada una para abrirla.</p>
+    </header>
+
+    <div class="progress" id="progressText">0 de 3 puertas abiertas</div>
+
+    <!-- Puerta 1 -->
+    <section class="door-card" onclick="openDoor(this)">
+      <div class="door-front">
+        <div class="door-left">
+          <div class="door-icon">🧭</div>
+          <div>
+            <div class="door-title">Puerta 1 · Lo que viene</div>
+            <div class="door-hint">Toca para abrir</div>
+          </div>
+        </div>
+        <div class="door-arrow">→</div>
+      </div>
+      <div class="door-content">
+        <div class="content-label">🧭 Nuevo capítulo</div>
+        <p class="message-text">
+          ¡Feliz cumpleaños! Hoy ya es, y solo quería desearte que en este nuevo capítulo de tu vida, traiga caminos por descubrir, pasajes cargados de emociones, puertas nuevas por abrir y aventuras de esas que te hacen brillar los ojos.
+        </p>
+      </div>
+    </section>
+
+    <!-- Puerta 2 -->
+    <section class="door-card" onclick="openDoor(this)">
+      <div class="door-front">
+        <div class="door-left">
+          <div class="door-icon">✨</div>
+          <div>
+            <div class="door-title">Puerta 2 · Tu esencia</div>
+            <div class="door-hint">Toca para abrir</div>
+          </div>
+        </div>
+        <div class="door-arrow">→</div>
+      </div>
+      <div class="door-content">
+        <div class="content-label">✨ Tu chispa</div>
+        <p class="message-text">
+          Nunca dejes apagar esa chispa curiosa que tienes, ni esas ganas de seguir descubriendo el mundo a tu manera; esa luz es de las cosas más bonitas que llevas por dentro.
+        </p>
+      </div>
+    </section>
+
+    <!-- Puerta 3 -->
+    <section class="door-card" onclick="openDoor(this)">
+      <div class="door-front">
+        <div class="door-left">
+          <div class="door-icon">🌸</div>
+          <div>
+            <div class="door-title">Puerta 3 · Para hoy</div>
+            <div class="door-hint">Toca para abrir</div>
+          </div>
+        </div>
+        <div class="door-arrow">→</div>
+      </div>
+      <div class="door-content">
+        <div class="content-label">🌸 Buena energía</div>
+        <p class="message-text">
+          Te deseo un día muy tranquilo, un día feliz, lleno de cosas bonitas y con toda la buena energía para empezar una nueva etapa de tu vida. Gracias por todo lo bueno que dejas a tu paso. ¡Un abrazo gigante!
+        </p>
+      </div>
+    </section>
+
+    <!-- Foto sorpresa al abrir todas las puertas -->
+    <section class="final-reveal" id="finalReveal">
+      <div class="photo-frame">
+        <!-- Asegúrate de guardar la foto con este mismo nombre junto al index.html -->
+        <img src="foto.jpg" alt="Recuerdo especial de cumpleaños" />
+      </div>
+      <p class="final-caption">Que este nuevo año te sorprenda bonito ✨</p>
+      <button class="replay-btn" onclick="launchCelebration()">🎈 Celebrar de nuevo</button>
+    </section>
+  </main>
+
+  <script>
+    let openedCount = 0;
+
+    function openDoor(card) {
+      if (card.classList.contains("open")) return;
+      card.classList.add("open");
+      openedCount++;
+
+      const progress = document.getElementById("progressText");
+      if (openedCount < 3) {
+        progress.textContent = `${openedCount} de 3 puertas abiertas`;
+      } else {
+        progress.textContent = "¡Todas las puertas abiertas! 🎉";
+        const finalReveal = document.getElementById("finalReveal");
+        finalReveal.classList.add("visible");
+        setTimeout(() => {
+          finalReveal.scrollIntoView({ behavior: "smooth", block: "center" });
+          launchCelebration();
+        }, 250);
+      }
+    }
+
+    // Animación de bombas de cumpleaños y confeti
+    const canvas = document.getElementById("celebration");
+    const ctx = canvas.getContext("2d");
+    let confetti = [];
+    let balloons = [];
+    let animating = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchCelebration() {
+      const confettiColors = ["#ec4899", "#f472b6", "#db2777", "#fbbf24", "#c084fc", "#ffffff", "#fda4af"];
+      const balloonColors = ["#ec4899", "#f472b6", "#fb7185", "#f9a8d4", "#db2777", "#e879f9", "#fbcfe8"];
+
+      // Generar confeti
+      for (let i = 0; i < 95; i++) {
+        confetti.push({
+          x: Math.random() * canvas.width,
+          y: -20 - Math.random() * canvas.height * 0.4,
+          w: Math.random() * 8 + 5,
+          h: Math.random() * 5 + 4,
+          speedY: Math.random() * 2.8 + 1.8,
+          speedX: (Math.random() - 0.5) * 2.4,
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 10,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          opacity: 1
+        });
+      }
+
+      // Generar bombas de cumpleaños
+      for (let i = 0; i < 16; i++) {
+        balloons.push({
+          x: Math.random() * (canvas.width - 40) + 20,
+          y: canvas.height + 50 + Math.random() * 220,
+          radiusX: Math.random() * 10 + 18,
+          radiusY: Math.random() * 12 + 23,
+          speedY: Math.random() * 1.8 + 1.4,
+          swayAngle: Math.random() * Math.PI * 2,
+          swaySpeed: Math.random() * 0.03 + 0.015,
+          color: balloonColors[Math.floor(Math.random() * balloonColors.length)]
+        });
+      }
+
+      if (!animating) {
+        animating = true;
+        animate();
+      }
+    }
+
+    function drawBalloon(b) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+
+      // Cuerda ondulada
+      ctx.beginPath();
+      ctx.moveTo(0, b.radiusY + 3);
+      ctx.quadraticCurveTo(Math.sin(b.swayAngle * 2) * 8, b.radiusY + 26, 0, b.radiusY + 52);
+      ctx.strokeStyle = "rgba(157, 23, 77, 0.35)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Nudo inferior
+      ctx.beginPath();
+      ctx.moveTo(-4, b.radiusY + 4);
+      ctx.lineTo(4, b.radiusY + 4);
+      ctx.lineTo(0, b.radiusY - 1);
+      ctx.closePath();
+      ctx.fillStyle = b.color;
+      ctx.fill();
+
+      // Cuerpo del globo
+      ctx.beginPath();
+      ctx.ellipse(0, 0, b.radiusX, b.radiusY, 0, 0, Math.PI * 2);
+      ctx.fillStyle = b.color;
+      ctx.fill();
+
+      // Brillo del globo
+      ctx.beginPath();
+      ctx.ellipse(-b.radiusX * 0.32, -b.radiusY * 0.32, b.radiusX * 0.18, b.radiusY * 0.28, -0.35, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Actualizar y dibujar bombas
+      balloons.forEach((b) => {
+        b.y -= b.speedY;
+        b.swayAngle += b.swaySpeed;
+        b.x += Math.sin(b.swayAngle) * 0.8;
+        drawBalloon(b);
+      });
+      balloons = balloons.filter((b) => b.y > -120);
+
+      // Actualizar y dibujar confeti
+      confetti.forEach((c) => {
+        c.y += c.speedY;
+        c.x += c.speedX;
+        c.rotation += c.rotSpeed;
+        if (c.y > canvas.height * 0.78) {
+          c.opacity -= 0.025;
+        }
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate((c.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(c.opacity, 0);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+      });
+      confetti = confetti.filter((c) => c.opacity > 0 && c.y < canvas.height + 30);
+
+      if (confetti.length > 0 || balloons.length > 0) {
+        requestAnimationFrame(animate);
+      } else {
+        animating = false;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+  </script>
+</body>
+</html>
+
+
